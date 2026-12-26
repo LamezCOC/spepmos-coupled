@@ -6,7 +6,7 @@ Reproducibility code for *"A Coupled Self-Adaptive Subgradient Extragradient Met
 - Python 3.13.18
 - NumPy 2.4.6
 - SciPy 1.16.3
-- Matplotlib (for plotting)
+- Matplotlib 3.10.0
 
 ## Run
 ```bash
