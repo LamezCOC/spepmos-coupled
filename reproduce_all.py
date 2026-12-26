@@ -1,6 +1,6 @@
 import sys, scipy
-print(f"Python {sys.version.split()[0]}, NumPy {np.__version__}, SciPy {scipy.__version__}")
 import numpy as np
+print(f"Python {sys.version.split()[0]}, NumPy {np.__version__}, SciPy {scipy.__version__}")
 from scipy.optimize import lsq_linear
 import matplotlib.pyplot as plt
 
