@@ -1,3 +1,5 @@
+import sys, scipy
+print(f"Python {sys.version.split()[0]}, NumPy {np.__version__}, SciPy {scipy.__version__}")
 import numpy as np
 from scipy.optimize import lsq_linear
 import matplotlib.pyplot as plt
@@ -12,18 +14,21 @@ def proj_ball_w(x, R, w):
     return x.copy() if nrm <= R else x * (R / nrm)
 
 
-def proj_halfspace(x, a, b, w=None):
+def proj_halfspace(x, a, b, w=None, tol_a=1e-10):
     if w is None:
+        if np.linalg.norm(a) <= tol_a:
+            return x.copy()
         val = np.dot(a, x)
         if val <= b:
             return x.copy()
-        ns = np.dot(a, a)
-        return x.copy() if ns == 0 else x - ((val - b) / ns) * a
+        return x - ((val - b) / np.dot(a, a)) * a
+    nrm_a = np.sqrt(np.sum(w * a * a))
+    if nrm_a <= tol_a:
+        return x.copy()
     val = np.sum(w * a * x)
     if val <= b:
         return x.copy()
-    ns = np.sum(w * a * a)
-    return x.copy() if ns == 0 else x - ((val - b) / ns) * a
+    return x - ((val - b) / (nrm_a ** 2)) * a
 
 
 def proj_l1_ball(v, s):
@@ -47,10 +52,12 @@ def solve_qp_box_exact(H, c, lb, ub):
     return res.x, kkt
 
 
-def solve_qp_hs(s, tau, grad_t, Q_mat, t, a_hs, b_hs):
+def solve_qp_hs(s, tau, grad_t, Q_mat, t, a_hs, b_hs, tol_a=1e-10):
     H = np.eye(len(s)) + 2.0 * tau * Q_mat
     c = tau * (grad_t - 2.0 * Q_mat @ t) - s
     y_unc = np.linalg.solve(H, -c)
+    if np.linalg.norm(a_hs) <= tol_a:
+        return y_unc
     if np.dot(a_hs, y_unc) <= b_hs:
         return y_unc
     H_inv_a = np.linalg.solve(H, a_hs)
